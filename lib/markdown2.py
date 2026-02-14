@@ -1773,6 +1773,7 @@ class Markdown(object):
         if "task_list" in self.extras:
             item = self._task_list_item_re.sub(self._task_list_item_sub, item)
 
+        item = '<para>' + item + '</para>'
         return "<li>%s</li>\n" % item
 
     def _process_list_items(self, list_str):
@@ -2164,7 +2165,7 @@ class Markdown(object):
 
                 # Wrap <p> tags.
                 graf = self._run_span_gamut(graf)
-                grafs.append("<p%s>" % self._html_class_str_from_tag('p') + graf.lstrip(" \t") + "</p>")
+                grafs.append("<para%s>" % self._html_class_str_from_tag('p') + graf.lstrip(" \t") + "</para>")  # FIXME newline/space after paragraph
 
                 if cuddled_list:
                     grafs.append(cuddled_list)
@@ -2781,6 +2782,29 @@ def main(argv=None):
                        "Markdown.pl")
     if not paths:
         paths = ['-']
+
+    from os.path import basename
+    out_pdf = basename(paths[0]) + '.pdf'
+    html = '''<!DOCTYPE document SYSTEM "rml_1_0.dtd">
+<document filename="%s">
+<template>
+		<pageTemplate id="main">
+		<frame id="first" x1="72" y1="72" width="451" height="698"/>
+		</pageTemplate>
+</template>
+<stylesheet>
+</stylesheet>
+<!-- The story starts below this comment -->
+
+<story>
+
+''' % (out_pdf,)  # TODO review page and filename
+    if py3:
+        sys.stdout.write(html)
+    else:
+        sys.stdout.write(html.encode(sys.stdout.encoding or "utf-8", 'xmlcharrefreplace'))
+
+
     for path in paths:
         if path == '-':
             text = sys.stdin.read()
@@ -2826,6 +2850,17 @@ def main(argv=None):
                 norm_html = html
                 norm_perl_html = perl_html
             print("==== match? %r ====" % (norm_perl_html == norm_html))
+
+    html = '''
+</story>
+
+</document>
+
+'''
+    if py3:
+        sys.stdout.write(html)
+    else:
+        sys.stdout.write(html.encode(sys.stdout.encoding or "utf-8", 'xmlcharrefreplace'))
 
 
 if __name__ == "__main__":
