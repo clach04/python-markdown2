@@ -1773,7 +1773,7 @@ class Markdown(object):
         if "task_list" in self.extras:
             item = self._task_list_item_re.sub(self._task_list_item_sub, item)
 
-        item = '<para>' + item + '</para>'
+        item = '<para style="li_normal">' + item + '</para>'
         return "<li>%s</li>\n" % item
 
     def _process_list_items(self, list_str):
@@ -2165,7 +2165,7 @@ class Markdown(object):
 
                 # Wrap <p> tags.
                 graf = self._run_span_gamut(graf)
-                grafs.append("<para%s>" % self._html_class_str_from_tag('p') + graf.lstrip(" \t") + "</para>")  # FIXME newline/space after paragraph
+                grafs.append("<para%s>" % self._html_class_str_from_tag('p') + graf.lstrip(" \t") + "</para>")
 
                 if cuddled_list:
                     grafs.append(cuddled_list)
@@ -2793,6 +2793,13 @@ def main(argv=None):
 		</pageTemplate>
 </template>
 <stylesheet>
+	<paraStyle name="Normal"
+	spaceBefore = "0.2cm"
+	spaceAfter = "0.2cm"
+	/>
+
+	<paraStyle name="li_normal"
+	/>
 </stylesheet>
 <!-- The story starts below this comment -->
 
